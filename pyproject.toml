@@ -1,0 +1,53 @@
+[project]
+# Distribution name is "telepy-cli" (the bare "telepy" is taken on PyPI); the
+# import package and the installed console command are both still "telepy".
+name = "telepy-cli"
+version = "0.1.0"
+description = "Standalone, split-tunnel Python client for UniFi Teleport (SSH/HTTP/SOCKS, no admin required)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "darki73" }]
+keywords = ["unifi", "ubiquiti", "teleport", "wireguard", "split-tunnel", "ssh", "vpn", "nat-traversal"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet",
+    "Topic :: System :: Networking",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = [
+    "httpx>=0.27",          # SSO / directory / config HTTP
+    "cryptography>=42",     # WireGuard X25519 keypair + ChaCha20-Poly1305
+    "awscrt>=0.20",         # AWS IoT MQTT over SigV4 websockets
+    "awsiotsdk>=1.21",      # higher-level mqtt5 client
+    "botocore>=1.34",       # SigV4 signing for the cloud teleport HTTPS API
+    "paramiko>=3.4",        # SSH exec + interactive shell
+]
+
+# NOTE: telepy implements its own native STUN/ICE and WireGuard, so there is no
+# aioice/wireguard-tools runtime dependency.
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/darki73/telepy-cli"      # TODO: confirm the repo slug
+Issues = "https://github.com/darki73/telepy-cli/issues"
+
+[project.scripts]
+telepy = "telepy.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/telepy"]
+
+# Ruff configuration lives in ruff.toml.

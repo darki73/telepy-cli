@@ -1,0 +1,58 @@
+target-version = "py311"
+line-length = 120
+
+[lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "N",      # pep8-naming
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "SIM",    # flake8-simplify
+    "RUF",    # ruff-specific rules
+    "PTH",    # flake8-use-pathlib
+    "PL",     # pylint
+    "PERF",   # perflint
+    "S",      # flake8-bandit (security)
+]
+ignore = [
+    "E501",     # line length — handled by the formatter
+    "PLC0415",  # import-outside-top-level — telepy uses lazy imports to keep optional/heavy deps off startup
+    "PLR0913",  # too many arguments — the tunnel/session constructors take many explicit params by design
+    "PLR0911",  # too many return statements — the CLI dispatch + protocol state machines branch a lot
+    "PLR0912",  # too many branches — ditto (TCP / ICE / handshake state handling)
+    "PLR0915",  # too many statements — ditto
+    "PLR2004",  # magic-value comparison — protocol/wire constants are compared inline by design
+    "PERF401",  # manual list building — some loops build with interleaved logic
+    "SIM108",   # ternary vs if/else — a readability preference
+    "SIM105",   # try/except/pass is clearer than contextlib.suppress in these hot paths
+    "N806",     # OS/protocol constants are defined uppercase inside functions (e.g. TUNSETIFF)
+    "N818",     # a couple of domain exceptions read better without an "Error" suffix
+    "UP031",    # %-formatting (including bytes payloads) is intentional in a few places
+    "UP042",    # str+Enum is kept over StrEnum for clarity
+    "B905",     # zip over fixed-length byte sequences doesn't need an explicit strict=
+    "PTH101",   # os.chmod is the clearest way to set the 0600 session-file permission
+    "PLW1510",  # subprocess.run return codes are inspected explicitly, not via check=
+    "S101",     # assert — used for internal invariants
+    "S104",     # bind to all interfaces — the ICE/data-plane UDP socket binds 0.0.0.0 by design
+    "S110",     # try/except/pass — best-effort cleanup paths intentionally swallow errors
+    "S112",     # try/except/continue — drain/relay loops skip past transient per-item errors
+    "S311",     # non-crypto random — used only for TCP ISN / ephemeral ports, never for secrets
+    "S507",     # paramiko AutoAddPolicy is safe here: SSH runs inside an already-authenticated tunnel
+    "S603",     # subprocess call — system tools are invoked with fixed, non-shell argv
+    "S607",     # partial executable path — system tools (ip, netsh, route, sc, wg) resolve via PATH
+]
+
+[lint.per-file-ignores]
+# Tests legitimately use fixture "secrets"/paths, broad pytest.raises, and
+# throwaway tuple unpacks while white-boxing internals.
+"tests/**" = ["S105", "S106", "S108", "B017", "RUF059"]
+
+[lint.isort]
+known-first-party = ["telepy"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
