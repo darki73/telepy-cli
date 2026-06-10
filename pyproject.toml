@@ -33,7 +33,10 @@ dependencies = [
 
 # NOTE: telepy implements its own native STUN/ICE and WireGuard, so there is no
 # aioice/wireguard-tools runtime dependency.
-[project.optional-dependencies]
+
+# Dev tooling lives in a PEP 735 dependency-group so `uv sync` installs it by
+# default (for CI + pre-commit), rather than as an installable package extra.
+[dependency-groups]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.urls]
